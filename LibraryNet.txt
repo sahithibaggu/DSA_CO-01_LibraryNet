@@ -1,0 +1,99 @@
+import java.util.*;
+
+public class Main {
+    static final long MOD = 998244353L;
+
+    static ArrayList<Integer>[] tree;
+    static char[] S, T;
+    static long answer;
+
+    static int dfs(int u, int parent, char[] cur) {
+        int balance = (cur[u] - '0') - (T[u] - '0');
+
+        for (int v : tree[u]) {
+            if (v == parent) continue;
+
+            int child = dfs(v, u, cur);
+            answer = (answer + Math.abs(child)) % MOD;
+            balance += child;
+        }
+
+        return balance;
+    }
+
+    static void generate(int idx, char[] cur, List<Integer> qPos) {
+        if (idx == qPos.size()) {
+
+            int onesS = 0, onesT = 0;
+
+            for (int i = 1; i < cur.length; i++) {
+                if (cur[i] == '1') onesS++;
+                if (T[i] == '1') onesT++;
+            }
+
+            if (onesS != onesT)
+                return;
+
+            long old = answer;
+            answer = 0;
+
+            dfs(1, -1, cur);
+
+            total = (total + answer) % MOD;
+            answer = old;
+
+            return;
+        }
+
+        int pos = qPos.get(idx);
+
+        cur[pos] = '0';
+        generate(idx + 1, cur, qPos);
+
+        cur[pos] = '1';
+        generate(idx + 1, cur, qPos);
+    }
+
+    static long total;
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int TC = sc.nextInt();
+
+        while (TC-- > 0) {
+
+            int N = sc.nextInt();
+
+            tree = new ArrayList[N + 1];
+            for (int i = 1; i <= N; i++)
+                tree[i] = new ArrayList<>();
+
+            for (int i = 0; i < N - 1; i++) {
+                int u = sc.nextInt();
+                int v = sc.nextInt();
+
+                tree[u].add(v);
+                tree[v].add(u);
+            }
+
+            S = (" " + sc.next()).toCharArray();
+            T = (" " + sc.next()).toCharArray();
+
+            List<Integer> qPos = new ArrayList<>();
+            char[] cur = S.clone();
+
+            for (int i = 1; i <= N; i++) {
+                if (S[i] == '?')
+                    qPos.add(i);
+            }
+
+            total = 0;
+            generate(0, cur, qPos);
+
+            System.out.println(total % MOD);
+        }
+
+        sc.close();
+    }
+}
